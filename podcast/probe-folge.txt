@@ -1,0 +1,19 @@
+Servus und hallo zu den Alerto Produkt-News! Diesmal schauen wir auf die Woche vom fünfundzwanzigsten November bis zum ersten Dezember. Und es war einiges los.
+
+Fangen wir gleich mit meinem Highlight an: Acronis. Mit Cyber Protect Cloud sichern wir virtuelle Maschinen mit Windows Server zweitausendzweiundzwanzig und zweitausendfünfundzwanzig jetzt ohne Agent im Gast, und trotzdem applikationskonform. Heißt für uns: Einzelne SQL-Datenbanken, Exchange-Postfächer oder Active-Directory-Objekte holen wir gezielt zurück, ohne bei den Kunden irgendwas nachzuinstallieren. Sehr angenehm.
+
+Dazu kommt bei Acronis noch Legal Hold. Damit lassen sich Archive sperren, sodass sie niemand mehr löschen oder verändern kann. Und Acronis MDR schaut jetzt im Darknet nach geleakten Daten unserer Kundendomains, ohne Agent und in MDR Advanced sogar ohne Aufpreis.
+
+Weiter zu CIPP. Version elf Punkt vier bringt eine Prüfung auf Business-E-Mail-Compromise für Apps und Service Principals. Wenn also eine App-Registrierung bei einem Kunden komisch unterwegs ist, finden wir das jetzt viel schneller. Kleiner Bonus: Im Mandantenwechsler gibt es Gruppen, damit sehen wir zum Beispiel den MFA-Status mehrerer Kunden auf einen Blick.
+
+Jetzt eine Warnung, und die ist wichtig: UniFi Network Version elf ist als Release Candidate da. Ältere USG-Gateways fliegen raus, und beim Update ist die komplette Statistikhistorie weg, weil die Datenbank auf PostgreSQL umzieht. Also bitte nicht einfach durchklicken, sondern vorher schauen, wo noch USGs laufen, und Auswertungen sichern.
+
+Auch bei Datto RMM Version fünfzehn Punkt zwei sollten wir genau hinschauen. Variablen gehen nur noch an Komponenten, wenn sie dort ausdrücklich ausgewählt sind. Bisher wurden alle globalen und Site-Variablen mitgeschickt, auch Zugangsdaten. Das ist sicherer, aber unsere bestehenden Komponenten müssen wir durchgehen und die nötigen Variablen nachtragen.
+
+Und bei Microsoft? Neue Lizenzbedingungen für den Flex-Tarif und für Copilot Credits, und Entra Global Secure Access gibt es jetzt als ein Produkt aus Internet Access und Private Access.
+
+Bei Fortinet, Synology und den meisten anderen gab es diese Woche nur Sicherheitsupdates. Die sollten natürlich trotzdem rein.
+
+Das war's von mir. Danke fürs Zuhören, und bis nächste Woche!
+
+Kurzer Hinweis noch: Diese Folge wurde mit einer KI-generierten Stimme erstellt.

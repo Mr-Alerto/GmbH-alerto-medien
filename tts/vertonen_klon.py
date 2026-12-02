@@ -2,7 +2,8 @@
 dann jeden Absatz mit dem Base-Modell klonen (0,6B; 1,7B passt nicht in 5 GB). Eine Vorlage für alles hält die Stimmlage stabil.
 
 Aufruf: vertonen_klon.py <text.txt> <ziel.wav> <vorlage.wav> [beschreibung]
-Fehlt vorlage.wav, wird sie aus der Beschreibung erzeugt. „[ernst]“-Marker werden entfernt (Ernst nur über den Text).
+Fehlt vorlage.wav, wird sie aus der Beschreibung erzeugt; liegt ihre Grundtonhöhe über MAX_F0 (Standard 150 Hz),
+wird bis zu fünfmal neu erzeugt (das Entwurfsmodell hält „tief“ nicht immer ein). „[ernst]“-Marker werden entfernt (Ernst nur über den Text).
 """
 import os
 import re
@@ -20,15 +21,40 @@ VORLAGE_TEXT = ("Guten Tag und herzlich willkommen. In den nächsten Minuten fas
 MAX_ZEICHEN = int(os.environ.get("MAX_ZEICHEN", "160"))
 TEMPERATUR = float(os.environ.get("TEMPERATUR", "0.6"))
 PAUSE_STUECK, PAUSE_ABSATZ = 0.2, 0.5
+MAX_F0 = float(os.environ.get("MAX_F0", "150"))
 lade = dict(device_map="cuda:0", dtype=torch.bfloat16, attn_implementation="sdpa")
 sampling = dict(temperature=TEMPERATUR, subtalker_temperature=TEMPERATUR, top_k=30, max_new_tokens=2000)
+
+
+
+def grundton(audio, sr):
+    """Median der Grundfrequenz in Hz (Autokorrelation, nur laute Abschnitte)."""
+    werte = []
+    for s in range(0, len(audio) - 2048, sr // 10):
+        x = audio[s:s + 2048]
+        if np.sqrt((x ** 2).mean()) < 0.02:
+            continue
+        x = x - x.mean()
+        c = np.correlate(x, x, "full")[2047:]
+        lo, hi = sr // 400, sr // 60
+        k = lo + int(np.argmax(c[lo:hi]))
+        if c[k] > 0.3 * c[0]:
+            werte.append(sr / k)
+    return float(np.median(werte)) if werte else 0.0
+
 
 quelle, ziel, vorlage = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 if not vorlage.exists():
     design = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", **lade)
-    wavs, sr = design.generate_voice_design(text=VORLAGE_TEXT, language="German", instruct=sys.argv[4], **sampling)
+    for versuch in range(1, 6):
+        wavs, sr = design.generate_voice_design(text=VORLAGE_TEXT, language="German", instruct=sys.argv[4], **sampling)
+        f0 = grundton(wavs[0].astype(np.float32), sr)
+        print(f"Vorlage {vorlage.name}, Versuch {versuch}: {len(wavs[0]) / sr:.1f} s, Grundton {f0:.0f} Hz", flush=True)
+        if f0 <= MAX_F0:
+            break
+    else:
+        sys.exit(f"Keine Vorlage unter {MAX_F0:.0f} Hz nach 5 Versuchen")
     sf.write(vorlage, wavs[0], sr)
-    print(f"Vorlage {vorlage.name}: {len(wavs[0]) / sr:.1f} s", flush=True)
     # Frischer Prozess für das Klonen, sonst bleibt der Speicher des Entwurfsmodells belegt.
     os.execv(sys.executable, [sys.executable, "-I", *sys.argv])
 

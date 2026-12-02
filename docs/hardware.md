@@ -36,3 +36,14 @@ Debian 13, unprivilegiert, 4 Kerne, 8 GB RAM, 50 GB (ssd500), 10.17.0.12, GPU ü
 | Laden (erstes Mal inkl. Download) | 156 s |
 | 13,7 s Audio | 118 s → Faktor ≈ 8,5 (5 min Audio ≈ 43 min) |
 | VRAM | 2,3 GB |
+
+## Qwen3-TTS auf der P2000
+
+Eigene Umgebung `/opt/qwentts/venv` (torch 2.8.0+cu126, qwen-tts 0.1.1, Apache-2.0). Skript `tts/probe_qwen.py`.
+
+- float16 bricht ab (CUDA-Assert, Überlauf), float32 passt nicht in 5 GB → **bfloat16** verwenden; läuft auf Pascal
+  emuliert, aber ausreichend schnell.
+- 0,6B CustomVoice (9 Sprecher): Faktor ≈ 1,95, VRAM 3,0–3,1 GB.
+- 1,7B VoiceDesign: am Stück Speicher voll; **satzweise** (`--saetze`, `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`)
+  Faktor ≈ 1,9, VRAM 4,3 GB.
+- Qwen spricht ruhiger: Prüfsatz ≈ 20 s statt 14 s bei OmniVoice.

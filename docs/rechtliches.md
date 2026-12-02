@@ -4,7 +4,8 @@
 |---|---|---|---|
 | OmniVoice Code (0.2.1) | Apache-2.0 | ja | 2026-12-02, Claude (Paketangabe) |
 | OmniVoice Modellgewichte (k2-fsa/OmniVoice) | **CC-BY-NC** (wegen Trainingsdaten, u. a. Emilia) | **nein** | 2026-12-02, Claude (Modellkarte, Abschnitt „License“) |
-| Thorsten-Voice (Vorlage) | _offen_ | _offen_ | |
+| Qwen3-TTS (Code und Gewichte, 0.6B/1.7B) | Apache-2.0 (Modellkarte; LICENSE-Datei noch lesen) | ja | 2026-12-02, Claude |
+| Thorsten-Voice | – | – | vom Nutzer verworfen (Klang) |
 | NVIDIA-Treiber 580 (Host + LXC) | NVIDIA-Lizenz | ja (Treiber) | |
 
 **Folge:** OmniVoice darf für Firmenvideos und den Podcast nicht eingesetzt werden, nur zum internen Testen.

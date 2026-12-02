@@ -1,0 +1,10 @@
+*.wav
+*.mp3
+*.opus
+*.flac
+*.mp4
+*.pt
+*.safetensors
+.venv/
+__pycache__/
+export/

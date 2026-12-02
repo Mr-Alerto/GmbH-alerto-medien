@@ -1,19 +1,23 @@
-Servus und hallo zu den Alerto Produkt-News! Diesmal schauen wir auf die Woche vom fünfundzwanzigsten November bis zum ersten Dezember. Und es war einiges los.
+Hallo und willkommen zu den Alerto Produkt-News. Wir schauen auf die Woche vom fünfundzwanzigsten November bis zum ersten Dezember zweitausendsechsundzwanzig.
 
-Fangen wir gleich mit meinem Highlight an: Acronis. Mit Cyber Protect Cloud sichern wir virtuelle Maschinen mit Windows Server zweitausendzweiundzwanzig und zweitausendfünfundzwanzig jetzt ohne Agent im Gast, und trotzdem applikationskonform. Heißt für uns: Einzelne SQL-Datenbanken, Exchange-Postfächer oder Active-Directory-Objekte holen wir gezielt zurück, ohne bei den Kunden irgendwas nachzuinstallieren. Sehr angenehm.
+Wir beginnen mit Acronis. Cyber Protect Cloud sichert virtuelle Maschinen mit Windows Server zweitausendzweiundzwanzig und zweitausendfünfundzwanzig jetzt ohne Agent im Gast und trotzdem applikationskonform. Einzelne SQL-Datenbanken, Exchange-Postfächer und Active-Directory-Objekte lassen sich gezielt wiederherstellen, ohne dass wir bei Kunden etwas nachinstallieren müssen.
 
-Dazu kommt bei Acronis noch Legal Hold. Damit lassen sich Archive sperren, sodass sie niemand mehr löschen oder verändern kann. Und Acronis MDR schaut jetzt im Darknet nach geleakten Daten unserer Kundendomains, ohne Agent und in MDR Advanced sogar ohne Aufpreis.
+Außerdem können Archive bei Acronis jetzt unter Legal Hold gestellt werden. Gesperrte Sicherungen lassen sich dann weder löschen noch verändern.
 
-Weiter zu CIPP. Version elf Punkt vier bringt eine Prüfung auf Business-E-Mail-Compromise für Apps und Service Principals. Wenn also eine App-Registrierung bei einem Kunden komisch unterwegs ist, finden wir das jetzt viel schneller. Kleiner Bonus: Im Mandantenwechsler gibt es Gruppen, damit sehen wir zum Beispiel den MFA-Status mehrerer Kunden auf einen Blick.
+[ernst] Neu ist auch die Darknet-Überwachung in Acronis MDR. Sie sucht laufend nach geleakten Daten unserer Kundendomains, ohne Agent und in MDR Advanced ohne Aufpreis. Treffer landen als Vorfall direkt beim MDR-Team.
 
-Jetzt eine Warnung, und die ist wichtig: UniFi Network Version elf ist als Release Candidate da. Ältere USG-Gateways fliegen raus, und beim Update ist die komplette Statistikhistorie weg, weil die Datenbank auf PostgreSQL umzieht. Also bitte nicht einfach durchklicken, sondern vorher schauen, wo noch USGs laufen, und Auswertungen sichern.
+[ernst] Weiter mit CIPP. Version elf Punkt vier prüft jetzt Apps und Service Principals auf Business-E-Mail-Compromise. Wird eine App-Registrierung bei einem Kunden missbraucht, erkennen wir das damit deutlich schneller.
 
-Auch bei Datto RMM Version fünfzehn Punkt zwei sollten wir genau hinschauen. Variablen gehen nur noch an Komponenten, wenn sie dort ausdrücklich ausgewählt sind. Bisher wurden alle globalen und Site-Variablen mitgeschickt, auch Zugangsdaten. Das ist sicherer, aber unsere bestehenden Komponenten müssen wir durchgehen und die nötigen Variablen nachtragen.
+Zusätzlich unterstützt der Mandantenwechsler in CIPP jetzt Gruppen. So sehen wir zum Beispiel den MFA-Status mehrerer Kunden auf einen Blick.
 
-Und bei Microsoft? Neue Lizenzbedingungen für den Flex-Tarif und für Copilot Credits, und Entra Global Secure Access gibt es jetzt als ein Produkt aus Internet Access und Private Access.
+[ernst] Ein wichtiger Hinweis zu UniFi Network Version elf, die als Release Candidate erschienen ist. Ältere USG-Gateways werden nicht mehr unterstützt, und beim Update wird die gesamte Statistikhistorie gelöscht, weil die Datenbank auf PostgreSQL umgestellt wird. Bitte vor jedem Update prüfen, wo noch USGs im Einsatz sind, und Auswertungen sichern.
 
-Bei Fortinet, Synology und den meisten anderen gab es diese Woche nur Sicherheitsupdates. Die sollten natürlich trotzdem rein.
+[ernst] Auch Datto RMM Version fünfzehn Punkt zwei betrifft die Sicherheit. Variablen werden nur noch an Komponenten übergeben, wenn sie dort ausdrücklich ausgewählt sind. Bisher gingen alle globalen und Site-Variablen an jedes Zielgerät, auch Zugangsdaten. Bestehende Komponenten müssen wir deshalb prüfen und die benötigten Variablen nachtragen.
 
-Das war's von mir. Danke fürs Zuhören, und bis nächste Woche!
+Bei Microsoft gibt es neue Lizenzbedingungen für den Flex-Tarif und für Copilot Credits. Entra Global Secure Access ist jetzt ein gemeinsames Produkt aus Internet Access und Private Access.
 
-Kurzer Hinweis noch: Diese Folge wurde mit einer KI-generierten Stimme erstellt.
+Bei Fortinet, Synology und den meisten anderen Herstellern gab es diese Woche ausschließlich Sicherheitsupdates. Diese sollten wie gewohnt zeitnah eingespielt werden.
+
+Das waren die Produkt-News für diese Woche. Danke fürs Zuhören und bis zur nächsten Ausgabe.
+
+Hinweis: Diese Folge wurde mit einer KI-generierten Stimme erstellt.

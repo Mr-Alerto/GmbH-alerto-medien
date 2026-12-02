@@ -1,9 +1,10 @@
-"""Text absatzweise vertonen: Stimme per Beschreibung entwerfen, dann mit dem Base-Modell klonen.
+"""Text vertonen mit Qwen3-TTS, direkt mit einem fertigen Sprecher oder einer Stimme per Beschreibung.
 
-Aufruf: vertonen_qwen.py <text.txt> <ziel.wav> [beschreibung]
-Absätze (Leerzeile) bekommen eine längere Pause als Sätze. Stimmvorlage wird neben dem Ziel abgelegt.
+Aufruf: vertonen_qwen.py <text.txt> <ziel.wav> sprecher:<name> | design:<beschreibung>
+Absätze mit „[ernst]“ am Anfang werden ernster gesprochen, alle anderen sachlich-freundlich; beide Stile
+verlangen akzentfreies Hochdeutsch. Erzeugt absatzweise (lange Absätze in Stücke bis ca. 300 Zeichen), schneidet Stille an den Rändern
+ab und setzt kurze, gleichmäßige Pausen. So bleibt der Fluss erhalten und es entstehen keine Stopps.
 """
-import gc
 import re
 import sys
 import time
@@ -14,41 +15,64 @@ import soundfile as sf
 import torch
 from qwen_tts import Qwen3TTSModel
 
-STANDARD = ("Ein professioneller deutscher Nachrichtensprecher mit sonorer, sachlicher Stimme, "
-            "neutralem Hochdeutsch und gleichmäßigem, angenehmem Tempo.")
-VORLAGE_TEXT = ("Guten Tag und herzlich willkommen. Heute schauen wir uns die wichtigsten Neuerungen "
-                "der Woche an, kurz und verständlich zusammengefasst.")
+MAX_ZEICHEN = int(__import__("os").environ.get("MAX_ZEICHEN", "300"))
+PAUSE_STUECK, PAUSE_ABSATZ = 0.2, 0.5
+STIL = {
+    "normal": "Native German speaker, standard High German without any foreign accent. "
+              "Calm, friendly and factual tone, natural and fluent pace.",
+    "ernst": "Native German speaker, standard High German without any foreign accent. "
+             "Serious and focused tone, slightly slower and emphatic, but calm and not dramatic.",
+}
 
-quelle, ziel = Path(sys.argv[1]), Path(sys.argv[2])
-beschreibung = sys.argv[3] if len(sys.argv) > 3 else STANDARD
-vorlage = ziel.with_name(ziel.stem + "-vorlage.wav")
+quelle, ziel, stimme = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+art, wert = stimme.split(":", 1)
 lade = dict(device_map="cuda:0", dtype=torch.bfloat16, attn_implementation="sdpa")
+if art == "sprecher":
+    model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", **lade)
+    erzeugen = lambda t, stil: model.generate_custom_voice(text=t, language="German", speaker=wert,
+                                                           instruct=STIL[stil], max_new_tokens=2000)
+else:
+    model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", **lade)
+    erzeugen = lambda t, stil: model.generate_voice_design(text=t, language="German",
+                                                           instruct=f"{wert} {STIL[stil]}", max_new_tokens=2000)
 
-if not vorlage.exists():
-    design = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", **lade)
-    wavs, sr = design.generate_voice_design(text=VORLAGE_TEXT, language="German", instruct=beschreibung,
-                                            max_new_tokens=1200)
-    sf.write(vorlage, wavs[0], sr)
-    print(f"Vorlage: {len(wavs[0]) / sr:.1f} s", flush=True)
-    del design
-    gc.collect()
-    torch.cuda.empty_cache()
 
-model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-0.6B-Base", **lade)
-prompt = model.create_voice_clone_prompt(ref_audio=str(vorlage), ref_text=VORLAGE_TEXT)
+def stuecke(absatz):
+    saetze, aktuell = re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ])", absatz), ""
+    for satz in saetze:
+        if aktuell and len(aktuell) + len(satz) > MAX_ZEICHEN:
+            yield aktuell
+            aktuell = satz
+        else:
+            aktuell = f"{aktuell} {satz}".strip()
+    if aktuell:
+        yield aktuell
+
+
+def ohne_rand(audio, sr, schwelle=0.01, rest=0.05):
+    laut = np.flatnonzero(np.abs(audio) > schwelle)
+    if not len(laut):
+        return audio
+    a, e = max(laut[0] - int(sr * rest), 0), min(laut[-1] + int(sr * rest), len(audio))
+    return audio[a:e]
+
 
 absaetze = [a.strip() for a in quelle.read_text(encoding="utf-8").split("\n\n") if a.strip()]
-stuecke, start = [], time.time()
+teile, start, sr = [], time.time(), None
 for nr, absatz in enumerate(absaetze, 1):
-    for satz in re.split(r"(?<=[.!?:])\s+(?=[A-ZÄÖÜ])", absatz):
-        wavs, sr = model.generate_voice_clone(text=satz, language="German", voice_clone_prompt=prompt,
-                                              max_new_tokens=1200)
-        stuecke += [wavs[0], np.zeros(int(sr * 0.3), dtype=wavs[0].dtype)]
+    stil = "ernst" if absatz.startswith("[ernst]") else "normal"
+    absatz = absatz.removeprefix("[ernst]").strip()
+    for i, stueck in enumerate(stuecke(absatz)):
+        wavs, sr = erzeugen(stueck, stil)
+        if i:
+            teile.append(np.zeros(int(sr * PAUSE_STUECK), dtype=np.float32))
+        teile.append(ohne_rand(wavs[0].astype(np.float32), sr))
         torch.cuda.empty_cache()
-    stuecke.append(np.zeros(int(sr * 0.5), dtype=stuecke[0].dtype))
+    teile.append(np.zeros(int(sr * PAUSE_ABSATZ), dtype=np.float32))
     print(f"Absatz {nr}/{len(absaetze)} fertig nach {time.time() - start:.0f} s", flush=True)
 
-audio = np.concatenate(stuecke)
+audio = np.concatenate(teile)
+audio *= 0.89 / max(np.abs(audio).max(), 1e-6)
 sf.write(ziel, audio, sr)
 dauer = time.time() - start
 print(f"Fertig: {len(audio) / sr:.0f} s Audio in {dauer:.0f} s (Faktor {dauer / (len(audio) / sr):.2f}), "
